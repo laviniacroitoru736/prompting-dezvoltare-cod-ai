@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificator de conformitate statutară</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233B5BDB'/><path d='M25 52 L42 68 L75 30' stroke='white' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<!-- Verificator conformitate statut vs. checklist guvernanță — v2, modern/minimalist -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+  #vgc-root {
+    --bg: #FAFAF9;
+    --panel: #FFFFFF;
+    --ink: #0A0A0A;
+    --ink-soft: #57534E;
+    --line: #E7E5E4;
+    --line-strong: #0A0A0A;
+    --accent: #3B5BDB;
+    --accent-bg: #EAEEFC;
+    --green: #0F7B4C;
+    --green-bg: #E9F5EF;
+    --amber: #A8710A;
+    --amber-bg: #FBF1DE;
+    --red: #B7332B;
+    --red-bg: #FBEAE8;
+    --sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --display: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --mono: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+
+
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s ease, color .25s ease;
+  }
+  #vgc-root * { box-sizing: border-box; }
+
+  #vgc-root.vgc-dark {
+    --bg: #121214;
+    --panel: #1B1B1E;
+    --ink: #F2F1EF;
+    --ink-soft: #A3A09B;
+    --line: #333235;
+    --line-strong: #F2F1EF;
+    --accent: #7C93EF;
+    --accent-bg: #22273F;
+    --green-bg: #10281F;
+    --amber-bg: #2E2210;
+    --red-bg: #2E1614;
+  }
+
+  .vgc-wrap { max-width: 880px; margin: 0 auto; }
+
+  .vgc-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; gap: 24px; flex-wrap: wrap; }
+  .vgc-eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-soft); margin-bottom: 10px;
+  }
+  .vgc-title {
+    font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .vgc-sub { font-size: 13.5px; color: var(--ink-soft); max-width: 46ch; line-height: 1.5; margin-top: 8px; }
+  .vgc-mark {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-soft); text-align: right; line-height: 1.6;
+    border-left: 2px solid var(--accent); padding-left: 12px;
+  }
+
+  .vgc-theme-toggle {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-soft);
+    background: var(--panel); border: 1px solid var(--line); cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; transition: border-color .15s ease, transform .15s ease;
+  }
+  .vgc-theme-toggle:hover { border-color: var(--accent); transform: rotate(12deg); }
+
+  .vgc-panel {
+    background: var(--panel); border: 1px solid var(--line); padding: 24px; margin-bottom: 24px;
+  }
+  .vgc-label {
+    font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--ink-soft); display: block; margin-bottom: 7px;
+  }
+  .vgc-input, .vgc-textarea {
+    width: 100%; font-family: var(--sans); font-size: 14px; color: var(--ink);
+    border: 1px solid var(--line); padding: 10px 12px; background: var(--bg);
+    transition: border-color .12s;
+  }
+  .vgc-textarea { min-height: 150px; resize: vertical; line-height: 1.5; font-family: var(--mono); font-size: 12px; }
+  .vgc-input:focus, .vgc-textarea:focus { outline: none; border-color: var(--accent); }
+  .vgc-field { margin-bottom: 16px; }
+
+  .vgc-btn {
+    font-family: var(--sans); font-weight: 600; font-size: 13.5px;
+    background: var(--accent); color: #fff; border: none;
+    padding: 12px 24px; cursor: pointer; transition: opacity .12s ease, transform .12s ease;
+    letter-spacing: .01em;
+  }
+  .vgc-btn:hover:not(:disabled) { opacity: .85; transform: translateY(-1px); }
+  .vgc-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .vgc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .vgc-progress { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); margin-top: 14px; min-height: 16px; }
+
+  .vgc-summary { border: 1px solid var(--line-strong); padding: 28px; margin-bottom: 24px; animation: vgcFadeIn .4s ease both; }
+  .vgc-summary-top { display: flex; align-items: baseline; gap: 16px; justify-content: space-between; flex-wrap: wrap; }
+  .vgc-score {
+    font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -0.02em;
+    color: var(--accent); transition: color .2s ease;
+  }
+  .vgc-score-label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+  .vgc-legend { display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+  .vgc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .vgc-dot { width: 8px; height: 8px; display: inline-block; }
+
+  .vgc-audit-bar { height: 6px; width: 100%; display: flex; margin-top: 20px; background: var(--line); overflow: hidden; }
+  .vgc-audit-seg { height: 100%; transition: width .3s ease; }
+
+  .vgc-cat { border-bottom: 1px solid var(--line); animation: vgcFadeIn .4s ease both; }
+  .vgc-cat:last-child { border-bottom: none; }
+  .vgc-cat-head {
+    font-family: var(--display); font-weight: 600; font-size: 14.5px; padding: 14px 4px 10px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .vgc-cat-frac { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); }
+
+  .vgc-item {
+    display: grid; grid-template-columns: 28px 1fr 100px 110px; gap: 12px;
+    padding: 10px 4px; border-top: 1px solid var(--line); font-size: 13px; align-items: start;
+  }
+  .vgc-item-num { font-family: var(--mono); color: var(--ink-soft); font-size: 11.5px; padding-top: 2px; }
+  .vgc-item-text { line-height: 1.45; }
+  .vgc-item-ref { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); padding-top: 2px; text-align: right; }
+  .vgc-badge {
+    font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em;
+    padding: 3px 8px; text-align: center; height: fit-content; white-space: nowrap; border: 1px solid transparent;
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .vgc-badge.prezent { background: var(--green-bg); color: var(--green); }
+  .vgc-badge.partial { background: var(--amber-bg); color: var(--amber); }
+  .vgc-badge.lipsa   { background: var(--red-bg); color: var(--red); }
+  .vgc-badge.pending { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+
+  .vgc-error { background: var(--red-bg); color: var(--red); padding: 12px 14px; font-size: 13px; margin-top: 12px; border-left: 2px solid var(--red); }
+
+  @keyframes vgcFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes vgcFlash {
+    0% { background-color: var(--accent-bg); }
+    100% { background-color: transparent; }
+  }
+  .vgc-item.vgc-flash { animation: vgcFlash .7s ease; }
+
+  @media (max-width: 620px) {
+    .vgc-item { grid-template-columns: 20px 1fr; }
+    .vgc-item-ref, .vgc-badge { grid-column: 2; text-align: left; }
+    .vgc-header { flex-direction: column; align-items: flex-start; }
+    .vgc-mark { text-align: left; border-left: none; border-top: 2px solid var(--ink); padding-left: 0; padding-top: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="vgc-root">
+  <div class="vgc-wrap">
+    <div class="vgc-header">
+      <div>
+        <div class="vgc-eyebrow">Modul guvernanță · Sistem de monitorizare a sănătății organizaționale</div>
+        <h1 class="vgc-title">Verificator de conformitate statutară</h1>
+        <p class="vgc-sub">Lipește textul unui statut. Sistemul verifică automat cei 80 de itemi.</p>
+      </div>
+      <div style="display:flex; align-items:flex-end; gap:16px;">
+        <div class="vgc-mark">80 ITEMI<br>13 CAPITOLE<br>1 DOCUMENT</div>
+        <button class="vgc-theme-toggle" id="vgc-theme-toggle" type="button" aria-label="Comută tema" title="Comută tema">🌙</button>
+      </div>
+    </div>
+
+    <div class="vgc-panel">
+      <div class="vgc-field">
+        <label class="vgc-label" for="vgc-org">Organizație</label>
+        <input class="vgc-input" id="vgc-org" placeholder="ex: ASPSE" />
+      </div>
+      <div class="vgc-field">
+        <label class="vgc-label" for="vgc-text">Text statut</label>
+        <textarea class="vgc-textarea" id="vgc-text" placeholder="Lipește aici textul integral al statutului..."></textarea>
+      </div>
+      <button class="vgc-btn" id="vgc-run">Verifică documentul →</button>
+      <div class="vgc-progress" id="vgc-progress"></div>
+      <div id="vgc-error"></div>
+    </div>
+
+    <div id="vgc-results"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const CHECKLIST = [
+    {cat:"A. Identificare și formă juridică", items:[
+      [1,"Denumirea completă și denumirea prescurtată/generică a organizației."],
+      [2,"Forma juridică: persoană juridică de drept privat, fără scop patrimonial, cu indicarea temeiului legal (O.G. nr. 26/2000)."],
+      [3,"Caracterul organizației: non-guvernamentală, apolitică, non-partizană, non-profit, independentă."],
+      [4,"Sediul social și organul competent să decidă schimbarea sediului."],
+      [5,"Durata de funcționare nedeterminată"],
+      [6,"Elemente de identificare (siglă, ștampilă, emblemă) și organul care le aprobă și autorizează utilizarea."]
+    ]},
+    {cat:"B. Scop și obiective", items:[
+      [7,"Scopul organizației, formulat clar și fără ambiguitate."],
+      [8,"Obiectivele organizației, enumerate."],
+      [9,"Principiile organizației"]
+    ]},
+    {cat:"C. Categoriile de membri", items:[
+      [10,"Categoriile de membri enumerate"],
+      [11,"Definiția fiecărei categorii (recrut, voluntar/activ, activ cu drept de vot, onorific, alumni)."],
+      [12,"Necumularea categoriilor de membru"],
+      [13,"Condițiile de dobândire a calității de membru și organul competent care o acordă."],
+      [14,"Incompatibilități și impedimente la dobândirea calității de membru."],
+      [15,"Clauza de nediscriminare la dobândirea calității de membru."],
+      [16,"Pierderea calității de membru (retragere, excludere) și organul competent, cu excepțiile aplicabile."],
+      [17,"Drepturile membrilor generale și specifice pe fiecare categorie."],
+      [18,"Obligațiile membrilor, inclusiv cotizația și categoriile exceptate."],
+      [19,"Obligații de protecție a organizației: confidențialitate, utilizarea însemnelor/ștampilei, angajamente financiare."],
+      [20,"Cotizație: cine stabilește cuantumul, cine îl aprobă, procedura de modificare și regula nerestituirii."],
+      [21,"Documentele de bază: cererea de adeziune și/sau contractul de voluntariat."]
+    ]},
+    {cat:"D. Structură organizatorică", items:[
+      [22,"Enumerarea organelor și rolul fiecăruia (deliberativ, executiv, control)."],
+      [23,"Departamentele organizației: enumerarea și modul de coordonare și de evaluare a activității acestora."]
+    ]},
+    {cat:"E. Adunarea Generală (organ decizional)", items:[
+      [24,"Componența Adunării generale."],
+      [25,"Tipurile de sesiuni (ordinară / extraordinară) și cine le poate convoca."],
+      [26,"Termenul de convocare, diferențiat pe tip de sesiune."],
+      [27,"Convocarea Adunării generale de către BC"],
+      [28,"Convocarea Adunării generale de către Comisia de cenzori"],
+      [29,"Convocarea Adunării generale de către membrii activi ai organizației"],
+      [30,"Punerea la dispoziția membrilor a rapoartelor înainte de Adunarea Generală, cu indicarea termenului."],
+      [31,"Cvorumul de constituire și regula aplicabilă la a doua convocare."],
+      [32,"Cvorumul necesar pentru reconvocare"],
+      [33,"Posibilitatea desfășurării ședințelor prin mijloace electronice/la distanță în situații excepționale."],
+      [34,"Caracterul obligatoriu al hotărârilor pentru toți membrii."],
+      [35,"Atribuțiile Adunării Generale, delimitate clar față de cele ale Consiliului Director."]
+    ]},
+    {cat:"F. Consiliul Director / Biroul Executiv (organ executiv)", items:[
+      [36,"Componența organului executiv exprimată funcțional (funcții), nu nominal."],
+      [37,"Cvorumul ședințelor și frecvența acestora."],
+      [38,"Modul de adoptare a hotărârilor (tipul de majoritate)."],
+      [39,"Atribuțiile organului executiv, limitate la rolul executiv."],
+      [40,"Atribuțiile fiecărei funcții în parte."],
+      [41,"Existența și rolul Biroului Executiv: componență, cvorum, atribuții."],
+      [42,"Reprezentarea organizației în relația cu terții și regimul împuternicirilor."],
+      [43,"Conducerea desfășurării ședințelor și regula de suplinire în lipsa președintelui."],
+      [44,"Reguli de funcționare și comunicare pentru structura executivă"],
+      [45,"Preluarea atribuțiilor președintelui în cazul vacantării funcției"],
+      [46,"Atribuțiile BC/CD în raport cu AG (prezentarea rapoartelor de activitate, situație financiară, strategie)."]
+    ]},
+    {cat:"G. Cenzorul / Comisia de cenzori (organ de control)", items:[
+      [47,"Alegerea și revocarea cenzorului/comisiei și durata mandatului."],
+      [48,"Atribuțiile de control (administrarea patrimoniului, legalitatea actelor, rapoarte)."]
+    ]},
+    {cat:"H. Alegeri, mandate, interimat", items:[
+      [49,"Procedura de alegere și revocare a membrilor organului executiv."],
+      [50,"Durata mandatului"],
+      [51,"Vot deschis sau vot secret (în ce contexte)"],
+      [52,"Procedura aplicabilă în cazul unui post vacant."],
+      [53,"Interimatul / delegarea atribuțiilor, inclusiv pentru funcția de președinte, cu ordinea de succesiune."],
+      [54,"Reglementarea situației în care este vacantată întreaga structură executivă"]
+    ]},
+    {cat:"I. Proiecte, activități și grupuri de lucru", items:[
+      [55,"Organul care stabilește proiectele, activitățile și grupurile de lucru."],
+      [56,"Modul de alegere a coordonatorilor/responsabililor și validarea de către Consiliul Director."],
+      [57,"Durata mandatului și condițiile de pierdere a calității de coordonator/responsabil."],
+      [58,"Condiții de eligibilitate"],
+      [59,"Proiecte tradiționale"],
+      [60,"Grupuri de comunicare"]
+    ]},
+    {cat:"J. Sancțiuni", items:[
+      [61,"Tipurile de sancțiuni (avertisment, suspendare, excludere)."],
+      [62,"Organul competent să aplice fiecare sancțiune și procedura aferentă."],
+      [63,"Dreptul la contestație / replică și termenele aplicabile."],
+      [64,"Efectele și valabilitatea sancțiunilor."]
+    ]},
+    {cat:"K. Majorități și reguli de vot", items:[
+      [65,"Definirea tipurilor de majorități cu exprimarea procentuală exactă."],
+      [66,"Regula implicită aplicabilă când statutul nu prevede expres o anumită majoritate."],
+      [67,"Distincția între votul deschis și votul secret și situațiile fiecăruia."]
+    ]},
+    {cat:"L. Patrimoniu", items:[
+      [68,"Sursele patrimoniului (cotizații, donații, sponsorizări, venituri din activități)."],
+      [69,"Administrarea patrimoniului și organul responsabil."],
+      [70,"Destinația patrimoniului în caz de dizolvare."],
+      [71,"Eventuala înființare de societăți comerciale în interesul organizației."]
+    ]},
+    {cat:"M. Dispoziții finale și tranzitorii", items:[
+      [72,"Procedura de modificare a statutului (tip de majoritate și condiția de ședință statutară)."],
+      [73,"Cine poate transmite propuneri de modificare a regulamentelor și în ce termen"],
+      [74,"Raportul dintre Statut și ROF: ce completează ROF și cum se modifică."],
+      [75,"Completarea statutului cu prevederile legislației în vigoare."],
+      [76,"Coerența terminologică și numerotarea pe tot documentul."],
+      [77,"Dizolvarea și lichidarea: cazurile, termenele aplicabile și trimiterea la O.G. nr. 26/2000."],
+      [78,"Desemnarea persoanei împuternicite pentru formalitățile legale de modificare a statutului."]
+    ]},
+    {cat:"N. Altele", items:[
+      [79,"Enumerarea regulamentelor anexate la ROF"],
+      [80,"Fișe de post"]
+    ]}
+  ];
+
+  const KEYWORDS = {
+    1:[["denumirea completa","denumire completa","denumirea asociatiei","denumirea fundatiei"],["denumire prescurtata","prescurtata","acronim","denumire generica","denumire scurta","denumit in continuare","denumita in continuare"]],
+    2:[["persoana juridica de drept privat","persoana juridica"],["fara scop patrimonial","fara scop lucrativ","nonprofit","non profit"],["ordonanta guvernului nr 26","og nr 26 2000","og 26 2000","legea 26 2000","ordonanta 26 2000"]],
+    3:[["neguvernamentala","organizatie neguvernamentala","ong"],["apolitica","nepartizana","non partizana"],["non profit","fara scop lucrativ"],["independenta"]],
+    4:[["sediul social","sediu social","sediul asociatiei","sediul fundatiei","are sediul","cu sediul in"],["schimbarea sediului","mutarea sediului","modificarea sediului"]],
+    5:[["durata nedeterminata","pe o durata nedeterminata","functioneaza pe durata nedeterminata"]],
+    6:[["sigla","stampila","emblema","insemne"],["aproba utilizarea","autorizeaza utilizarea","aprobarea folosirii"]],
+    7:[["scopul organizatiei","scopul asociatiei","are ca scop","scopul fundatiei"]],
+    8:[["obiective","obiectivele organizatiei","obiective specifice","obiectivele asociatiei"]],
+    9:[["principii","principiile organizatiei","principiile de functionare"]],
+    10:[["categoriile de membri","categorii de membri"]],
+    11:[["membru recrut","recrut"],["membru voluntar","voluntar activ"],["drept de vot","membru activ cu drept de vot"],["membru onorific","onorific"],["alumni","fost membru"]],
+    12:[["nu poate cumula","necumularea calitatii","o singura categorie de membru","nu se pot cumula"]],
+    13:[["conditiile de dobandire","conditii de admitere","conditii de aderare","dobandirea calitatii de membru"],["organul competent","aproba calitatea de membru"]],
+    14:[["incompatibilitati"],["impedimente"]],
+    15:[["nediscriminare","fara discriminare","fara nicio discriminare"]],
+    16:[["pierderea calitatii de membru"],["retragere"],["excludere"]],
+    17:[["drepturile membrilor"]],
+    18:[["obligatiile membrilor"],["cotizatie","cotizatia"]],
+    19:[["confidentialitate","confidentialitatea"],["utilizarea insemnelor","utilizarea stampilei","folosirea siglei"],["angajamente financiare","obligatii financiare"]],
+    20:[["cuantumul cotizatiei","valoarea cotizatiei"],["aproba cotizatia","stabileste cotizatia","cotizatii stabilite","cotizatia stabilita","stabilite de consiliul director"],["nu se restituie","nerestituire","fara restituire"]],
+    21:[["cerere de adeziune","cerere de inscriere","cerere de aderare"],["contract de voluntariat"]],
+    22:[["adunarea generala"],["consiliul director","biroul executiv"],["cenzor","comisia de cenzori"]],
+    23:[["departamente","departamentele organizatiei"],["coordonarea departamentelor","evaluarea activitatii"]],
+    24:[["componenta adunarii generale","membrii adunarii generale"]],
+    25:[["sesiune ordinara","adunare ordinara"],["sesiune extraordinara","adunare extraordinara"]],
+    26:[["termenul de convocare","convocata cu cel putin","cu cel putin zile inainte"]],
+    27:[["convocata de consiliul director","convocata de biroul executiv","convocare de catre consiliul director"]],
+    28:[["convocata de cenzor","convocata de comisia de cenzori"]],
+    29:[["convocata de membri","la cererea membrilor","solicitarea membrilor activi"]],
+    30:[["puse la dispozitia membrilor","rapoartele sunt puse la dispozitie"],["inainte de adunarea generala","cu cel putin zile inainte de adunare"]],
+    31:[["cvorumul de constituire","cvorum de sedinta"],["a doua convocare"]],
+    32:[["cvorumul necesar pentru reconvocare","cvorum la reconvocare"]],
+    33:[["mijloace electronice","la distanta","online","videoconferinta","mijloace electronice de comunicare"]],
+    34:[["hotararile sunt obligatorii","caracter obligatoriu","obligatorii pentru toti membrii"]],
+    35:[["atributiile adunarii generale"]],
+    36:[["presedinte","vicepresedinte","secretar general","trezorier","functiile consiliului director"]],
+    37:[["cvorumul sedintelor consiliului director"],["frecventa sedintelor","se intruneste"]],
+    38:[["majoritate simpla","majoritate absoluta","votul majoritatii"]],
+    39:[["atributiile consiliului director","atributiile biroului executiv"]],
+    40:[["atributiile presedintelui"],["atributiile secretarului","atributiile trezorierului","atributiile vicepresedintelui"]],
+    41:[["biroul executiv"]],
+    42:[["reprezinta organizatia","reprezentarea organizatiei","reprezentarea in relatiile cu tertii","in relatiile cu tertii","relatiile cu tertii"],["imputernicire","imputerniciri"]],
+    43:[["conduce sedintele","prezideaza sedintele"],["in lipsa presedintelui","suplinire","suplinit de","atributiile sunt luate de","preia atributiile","vacanta a functiei de presedinte"]],
+    44:[["reguli de functionare","comunicare interna","modul de comunicare"]],
+    45:[["vacantarea functiei de presedinte","in caz de vacantare a functiei","vacanta a functiei de presedinte","in caz de vacanta a functiei","suspendare sau vacanta"]],
+    46:[["raport de activitate"],["situatie financiara","raport financiar"],["strategia organizatiei","strategie"]],
+    47:[["alegerea cenzorului","numirea cenzorului","alegerea comisiei de cenzori"],["durata mandatului"]],
+    48:[["administrarea patrimoniului","administreaza fondurile","administrarea fondurilor"],["legalitatea actelor","controlul legalitatii"]],
+    49:[["procedura de alegere"],["procedura de revocare"]],
+    50:[["durata mandatului"]],
+    51:[["vot deschis"],["vot secret"]],
+    52:[["post vacant","functie vacanta"]],
+    53:[["interimat","delegarea atributiilor"],["ordinea de succesiune","succesiunea la conducere","atributiile sunt luate de","preia atributiile","vacanta a functiei de presedinte"]],
+    54:[["vacantata intreaga structura","intreaga structura executiva este vacanta"]],
+    55:[["stabileste proiectele","stabileste activitatile","grupurile de lucru"]],
+    56:[["alegerea coordonatorilor","alegerea responsabililor"],["validat de consiliul director","validarea consiliului director"]],
+    57:[["durata mandatului de coordonator"],["pierderea calitatii de coordonator","pierderea calitatii de responsabil"]],
+    58:[["conditii de eligibilitate"]],
+    59:[["proiecte traditionale"]],
+    60:[["grupuri de comunicare"]],
+    61:[["avertisment"],["suspendare"],["excludere"]],
+    62:[["organul competent sa aplice sanctiuni","organul competent sa aplice"]],
+    63:[["drept la contestatie","contestatie","drept de replica"],["termen de contestatie","in termen de"]],
+    64:[["efectele sanctiunii"],["valabilitatea sanctiunii"]],
+    65:[["majoritate simpla","majoritate absoluta","majoritate calificata","doua treimi","jumatate plus unu"]],
+    66:[["daca statutul nu prevede","in lipsa unei prevederi exprese","in absenta unei prevederi"]],
+    67:[["vot deschis"],["vot secret"]],
+    68:[["cotizatii"],["donatii"],["sponsorizari"]],
+    69:[["administrarea patrimoniului","administreaza fondurile","administrarea fondurilor"]],
+    70:[["in caz de dizolvare","dizolvarea organizatiei","in cazul dizolvarii"],["destinatia patrimoniului"]],
+    71:[["societati comerciale","societate comerciala"]],
+    72:[["modificarea statutului"],["majoritate"]],
+    73:[["propuneri de modificare a regulamentelor","modificarea regulamentelor"]],
+    74:[["regulament de organizare si functionare","rof","regulament de ordine interioara","regulamentul de ordine interioara","roi"]],
+    75:[["completat cu prevederile legislatiei in vigoare","conform legislatiei in vigoare"]],
+    76:[["coerenta terminologica","terminologie unitara"]],
+    77:[["dizolvare"],["lichidare"],["ordonanta 26 2000","og 26 2000"]],
+    78:[["persoana imputernicita","imputernicit pentru formalitati"]],
+    79:[["regulamente anexate","anexe la rof","regulamente anexa"]],
+    80:[["fisa postului","fise de post"]]
+  };
+
+  function stripDiacritics(s){
+    return s.replace(/ă/g,'a').replace(/â/g,'a').replace(/î/g,'i')
+            .replace(/ș/g,'s').replace(/ş/g,'s').replace(/ț/g,'t').replace(/ţ/g,'t')
+            .replace(/Ă/g,'a').replace(/Â/g,'a').replace(/Î/g,'i')
+            .replace(/Ș/g,'s').replace(/Ş/g,'s').replace(/Ț/g,'t').replace(/Ţ/g,'t');
+  }
+  function normalize(s){
+    return stripDiacritics(String(s).toLowerCase()).replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function levenshtein(a,b){
+    const m=a.length, n=b.length;
+    if(m===0) return n;
+    if(n===0) return m;
+    const dp = new Array(n+1);
+    for(let j=0;j<=n;j++) dp[j]=j;
+    for(let i=1;i<=m;i++){
+      let prev = dp[0];
+      dp[0]=i;
+      for(let j=1;j<=n;j++){
+        const tmp = dp[j];
+        dp[j] = a[i-1]===b[j-1] ? prev : 1+Math.min(prev,dp[j],dp[j-1]);
+        prev = tmp;
+      }
+    }
+    return dp[n];
+  }
+  function wordsFuzzyEqual(a,b){
+    if(a===b) return true;
+    const lenDiff = Math.abs(a.length-b.length);
+    if(lenDiff>2) return false;
+    const maxLen = Math.max(a.length,b.length);
+    if(maxLen<=6) return false;
+    const thresh = maxLen<=10 ? 1 : 2;
+    return levenshtein(a,b) <= thresh;
+  }
+  const RO_SUFFIXES = ['ilor','elor','iilor','ului','iei','ii','ile','iu','ul','ea','a','e','i','u'];
+  function stemRo(word){
+    for(const suf of RO_SUFFIXES){
+      if(word.length - suf.length >= 4 && word.endsWith(suf)){
+        return word.slice(0, word.length - suf.length);
+      }
+    }
+    return word;
+  }
+  function wordMatches(docWord, kwWord){
+    if(docWord === kwWord) return true;
+    if(wordsFuzzyEqual(docWord, kwWord)) return true;
+    if(docWord.length>=4 && kwWord.length>=4){
+      const sd = stemRo(docWord), sk = stemRo(kwWord);
+      if(sd.length>=4 && sd===sk) return true;
+    }
+    return false;
+  }
+  function tokenizeRaw(rawText){
+    const re = /[a-zA-ZăâîșşțţĂÂÎȘŞȚŢ0-9]+/g;
+    const tokens = [];
+    let m;
+    while((m = re.exec(rawText))){
+      tokens.push({word: normalize(m[0]), index: m.index});
+    }
+    return tokens;
+  }
+  function buildArticleList(rawText){
+    const re = /(?:^|\n)[ \t]*art(?:\.|icolul)?\s*(\d+)/gi;
+    const list = [];
+    let m;
+    while((m = re.exec(rawText))){
+      const numStart = m.index + m[0].indexOf(m[1]);
+      list.push({num: m[1], index: numStart});
+    }
+    list.sort((a,b)=>a.index-b.index);
+    return list;
+  }
+  function nearestArticle(charIndex, articleList){
+    let best = null;
+    for(const a of articleList){
+      if(a.index <= charIndex) best = a;
+      else break;
+    }
+    if(best) return best.num;
+    if(articleList.length>0) return articleList[0].num;
+    return null;
+  }
+  const STOPWORDS = new Set(['de','la','cu','si','in','pe','un','o','sa','ca','ce','se','al','a','ai','au','ale','din','fara','este','sunt','care','sau','nu','pentru','catre','intr','dintre','ori','iar','le','il','ii','lor','va','fi','ia']);
+  const DOMAIN_COMMON = new Set(['membru','membri','membrilor','membrii','membrului','asociatie','asociatiei','organizatie','organizatiei','fundatie','fundatiei','statut','statutul','statutului']);
+  function phraseFoundIndex(phrase, docTokens){
+    const normPhrase = normalize(phrase);
+    let phraseWords = normPhrase.split(' ').filter(Boolean);
+    if(phraseWords.length === 0) return null;
+    if(phraseWords.length > 1){
+      const content = phraseWords.filter(w => !STOPWORDS.has(w) && w.length>1);
+      if(content.length > 0) phraseWords = content;
+      if(phraseWords.length > 1){
+        const specific = phraseWords.filter(w => !DOMAIN_COMMON.has(w));
+        if(specific.length >= 2) phraseWords = specific;
+      }
+    }
+    if(phraseWords.length === 1){
+      const kw = phraseWords[0];
+      for(const t of docTokens){
+        if(wordMatches(t.word, kw)) return t.index;
+      }
+      return null;
+    }
+    const positionLists = phraseWords.map(pw => {
+      const arr = [];
+      docTokens.forEach((t,i) => { if(wordMatches(t.word, pw)) arr.push(i); });
+      return arr;
+    });
+    if(positionLists.some(l => l.length===0)) return null;
+    const windowSize = Math.max(12, phraseWords.length * 3);
+    for(const p0 of positionLists[0]){
+      let ok = true;
+      for(let k=1;k<positionLists.length;k++){
+        if(!positionLists[k].some(p => Math.abs(p-p0)<=windowSize)){ ok=false; break; }
+      }
+      if(ok) return docTokens[p0].index;
+    }
+    return null;
+  }
+  function buildAnalysisContext(rawText){
+    return {
+      docTokens: tokenizeRaw(rawText),
+      articleList: buildArticleList(rawText)
+    };
+  }
+  function scoreItem(itemNum, ctx){
+    const concepts = KEYWORDS[itemNum] || [];
+    if(concepts.length === 0) return {status:'lipsa', ref:'nemenționat'};
+    let matched = 0;
+    let firstMatchIndex = null;
+    concepts.forEach(conceptSynonyms => {
+      let foundIndex = null;
+      for(const syn of conceptSynonyms){
+        const idx = phraseFoundIndex(syn, ctx.docTokens);
+        if(idx !== null){ foundIndex = idx; break; }
+      }
+      if(foundIndex !== null){
+        matched++;
+        if(firstMatchIndex === null) firstMatchIndex = foundIndex;
+      }
+    });
+    const total = concepts.length;
+    const ratio = matched/total;
+    let status = ratio===0 ? 'lipsa' : (ratio>=0.66 ? 'prezent' : 'partial');
+    let ref = 'nemenționat';
+    if(firstMatchIndex !== null){
+      const art = nearestArticle(firstMatchIndex, ctx.articleList);
+      ref = art ? ('Art. ' + art) : 'nemenționat';
+    }
+    return {status, ref};
+  }
+
+  const root = document.getElementById('vgc-root');
+  const $ = (id) => root.querySelector(id);
+  const runBtn = $('#vgc-run');
+  const progress = $('#vgc-progress');
+  const errorBox = $('#vgc-error');
+  const results = $('#vgc-results');
+
+  function skeleton(){
+    results.innerHTML = '';
+    const summary = document.createElement('div');
+    summary.className = 'vgc-summary';
+    summary.id = 'vgc-summary';
+    summary.innerHTML = `
+      <div class="vgc-summary-top">
+        <div>
+          <div class="vgc-score" id="vgc-score-num">—</div>
+          <div class="vgc-score-label">% conformitate</div>
+        </div>
+        <div class="vgc-legend">
+          <span><span class="vgc-dot" style="background:var(--green)"></span>Prezent</span>
+          <span><span class="vgc-dot" style="background:var(--amber)"></span>Parțial</span>
+          <span><span class="vgc-dot" style="background:var(--red)"></span>Lipsă</span>
+        </div>
+      </div>
+      <div class="vgc-audit-bar" id="vgc-audit-bar"></div>`;
+    results.appendChild(summary);
+
+    CHECKLIST.forEach((group, gi) => {
+      const catDiv = document.createElement('div');
+      catDiv.className = 'vgc-cat';
+      catDiv.id = 'vgc-cat-' + gi;
+      catDiv.innerHTML = `
+        <div class="vgc-cat-head"><span>${group.cat}</span><span class="vgc-cat-frac" id="vgc-frac-${gi}">···</span></div>
+        <div id="vgc-items-${gi}"></div>`;
+      results.appendChild(catDiv);
+      const itemsDiv = catDiv.querySelector('#vgc-items-' + gi);
+      group.items.forEach(([num, text]) => {
+        const row = document.createElement('div');
+        row.className = 'vgc-item';
+        row.id = 'vgc-item-' + num;
+        row.innerHTML = `
+          <div class="vgc-item-num">${String(num).padStart(2,'0')}</div>
+          <div class="vgc-item-text">${text}</div>
+          <div class="vgc-badge pending" id="vgc-badge-${num}">·</div>
+          <div class="vgc-item-ref" id="vgc-ref-${num}"></div>`;
+        itemsDiv.appendChild(row);
+      });
+    });
+  }
+
+  function setBadge(num, status, ref){
+    const badge = document.getElementById('vgc-badge-' + num);
+    const refEl = document.getElementById('vgc-ref-' + num);
+    if(!badge) return;
+    const map = {prezent:'prezent', partial:'parțial', lipsa:'lipsă'};
+    badge.className = 'vgc-badge ' + (status in map ? status : 'lipsa');
+    badge.textContent = map[status] || 'lipsă';
+    if(refEl) refEl.textContent = ref || '';
+
+    const row = document.getElementById('vgc-item-' + num);
+    if(row){
+      row.classList.remove('vgc-flash');
+      void row.offsetWidth;
+      row.classList.add('vgc-flash');
+    }
+  }
+
+  function allBadges(){
+    const arr = [];
+    CHECKLIST.forEach(g => g.items.forEach(([num]) => arr.push(num)));
+    return arr;
+  }
+
+  function updateSummary(){
+    const nums = allBadges();
+    let counted = 0, score = 0, g=0, a=0, r=0;
+    nums.forEach(num => {
+      const badge = document.getElementById('vgc-badge-' + num);
+      if(!badge || badge.classList.contains('pending')) return;
+      counted++;
+      if(badge.classList.contains('prezent')) { score += 1; g++; }
+      else if(badge.classList.contains('partial')) { score += 0.5; a++; }
+      else { r++; }
+    });
+    const totalItems = nums.length;
+    const scoreNum = document.getElementById('vgc-score-num');
+    const bar = document.getElementById('vgc-audit-bar');
+    if(scoreNum){
+      const pct = Math.round((score / totalItems) * 100);
+      scoreNum.textContent = counted === totalItems ? pct + '%' : (counted + ' / ' + totalItems);
+    }
+    if(bar){
+      bar.innerHTML = '';
+      if(counted > 0){
+        const segs = [
+          {n:g, color:'var(--green)'},
+          {n:a, color:'var(--amber)'},
+          {n:r, color:'var(--red)'},
+          {n:totalItems - counted, color:'var(--line)'}
+        ];
+        segs.forEach(s => {
+          if(s.n <= 0) return;
+          const div = document.createElement('div');
+          div.className = 'vgc-audit-seg';
+          div.style.width = (s.n / totalItems * 100) + '%';
+          div.style.background = s.color;
+          bar.appendChild(div);
+        });
+      }
+    }
+  }
+
+  function updateCatFraction(gi){
+    const group = CHECKLIST[gi];
+    let done = 0;
+    group.items.forEach(([num]) => {
+      const badge = document.getElementById('vgc-badge-' + num);
+      if(badge && !badge.classList.contains('pending')) done++;
+    });
+    const frac = document.getElementById('vgc-frac-' + gi);
+    if(frac) frac.textContent = done + ' / ' + group.items.length;
+  }
+
+  async function delay(ms){
+    return new Promise(function(resolve){
+      setTimeout(resolve, ms);
+    });
+  }
+
+  async function checkCategory(group, gi, ctx){
+    await delay(120);
+
+    group.items.forEach(function(item){
+      const result = scoreItem(item[0], ctx);
+      setBadge(item[0], result.status, result.ref);
+    });
+
+    updateCatFraction(gi);
+    updateSummary();
+  }
+
+  async function run(){
+    const org = $('#vgc-org').value.trim() || 'Organizație';
+    const text = $('#vgc-text').value.trim();
+    errorBox.innerHTML = '';
+    if(text.length < 200){
+      errorBox.innerHTML = '<div class="vgc-error">Textul pare prea scurt ca să fie un statut complet. Verifică ce ai lipit.</div>';
+      return;
+    }
+    runBtn.disabled = true;
+    skeleton();
+    let done = 0;
+    progress.textContent = `verificare — ${org} — 0/${CHECKLIST.length} capitole`;
+
+    const ctx = buildAnalysisContext(text);
+
+    for(let gi=0; gi<CHECKLIST.length; gi++){
+      try{
+        await checkCategory(CHECKLIST[gi], gi, ctx);
+      }catch(e){
+        errorBox.innerHTML += `<div class="vgc-error">Eroare la capitolul "${CHECKLIST[gi].cat}": ${e.message}</div>`;
+      }
+      done++;
+      progress.textContent = `verificare — ${org} — ${done}/${CHECKLIST.length} capitole`;
+    }
+    progress.textContent = `complet — ${org}`;
+    runBtn.disabled = false;
+  }
+
+  const themeToggle = $('#vgc-theme-toggle');
+  function applyTheme(theme){
+    if(theme === 'dark'){
+      root.classList.add('vgc-dark');
+      themeToggle.textContent = '☀';
+    } else {
+      root.classList.remove('vgc-dark');
+      themeToggle.textContent = '🌙';
+    }
+  }
+  applyTheme(localStorage.getItem('vgc-theme') || 'light');
+  themeToggle.addEventListener('click', function(){
+    const next = root.classList.contains('vgc-dark') ? 'light' : 'dark';
+    localStorage.setItem('vgc-theme', next);
+    applyTheme(next);
+  });
+
+  runBtn.addEventListener('click', run);
+})();
+</script>
+
+</body>
+</html>
